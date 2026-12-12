@@ -1,0 +1,112 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cline 与 Continue 接中转站：VS Code 插件配置对照</title>
+<meta name="description" content="Cline 和 Continue 在 VS Code 里怎么接 API 中转站：两个插件的配置项对照、baseUrl 写法、模型声明与常见报错，含自动批准的风险控制。">
+<meta name="keywords" content="cline 中转站,continue 中转站,cline 配置 api,vscode ai 插件 中转,cline baseurl,continue baseurl">
+<link rel="canonical" href="https://kuku-momo.github.io/cline-continue-relay/">
+<link rel="alternate" hreflang="zh-CN" href="https://kuku-momo.github.io/cline-continue-relay/"><link rel="alternate" hreflang="x-default" href="https://kuku-momo.github.io/cline-continue-relay/">
+<meta property="og:type" content="article"><meta property="og:title" content="Cline 与 Continue 接中转站：VS Code 插件配置对照">
+<meta property="og:description" content="Cline 和 Continue 在 VS Code 里怎么接 API 中转站：两个插件的配置项对照、baseUrl 写法、模型声明与常见报错，含自动批准的风险控制。"><meta property="og:url" content="https://kuku-momo.github.io/cline-continue-relay/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231f6feb'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif'>T</text></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Cline / Continue 接中转站：两个插件的配置对照","description":"Cline 和 Continue 在 VS Code 里怎么接 API 中转站：两个插件的配置项对照、baseUrl 写法、模型声明与常见报错，含自动批准的风险控制。","inLanguage":"zh-CN","mainEntityOfPage":"https://kuku-momo.github.io/cline-continue-relay/","author":{"@type":"Organization","name":"TTapi"},"publisher":{"@context":"https://schema.org","@type":"Organization","name":"TTapi","url":"https://www.tt2066.top"},"datePublished":"2026-12-12","dateModified":"2026-12-12"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TTapi","item":"https://kuku-momo.github.io/"},{"@type":"ListItem","position":2,"name":"Cline / Continue","item":"https://kuku-momo.github.io/cline-continue-relay/"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"base_url 要不要带 /v1","acceptedAnswer":{"@type":"Answer","text":"OpenAI 兼容的客户端要带 /v1，Anthropic 协议的不带。填错会稳定 404。"}},{"@type":"Question","name":"提示词会被改写吗","acceptedAnswer":{"@type":"Answer","text":"不会。提示词原样透传上游，不过审、不改写、不塞回官方口径。"}}]}</script>
+<style>:root{--ink:#15202b;--mut:#5a6b7d;--line:#e2e8f0;--bg:#f7f9fc;--acc:#1f6feb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.78 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:840px;margin:0 auto;padding:0 22px 80px}
+header{background:#fff;border-bottom:1px solid var(--line);margin-bottom:28px}
+header .in{max-width:840px;margin:0 auto;padding:14px 22px;display:flex;gap:18px;align-items:center;font-size:14px}
+header a{color:var(--mut);text-decoration:none}header a:hover{color:var(--acc)}
+header .brand{font-weight:700;color:var(--ink);margin-right:auto}
+h1{font-size:30px;line-height:1.35;margin:26px 0 10px}
+h2{font-size:20px;margin:34px 0 10px;padding-top:16px;border-top:1px solid var(--line)}
+h3{font-size:16.5px;margin:22px 0 6px}
+p,li{color:#2b3a4a}li{margin:5px 0}ul,ol{margin:10px 0 10px 22px}
+.lead{font-size:17px;color:var(--mut);margin-bottom:22px}
+code{background:#eef2f7;border:1px solid #dde5ee;border-radius:5px;padding:1px 6px;font-size:14px}
+pre{background:#0f172a;color:#dbe6f5;padding:14px 16px;border-radius:9px;overflow:auto;font:13.5px/1.65 ui-monospace,Consolas,monospace}
+pre code{background:none;border:0;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px;background:#fff}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef3f9;font-weight:600}
+.cta{display:block;background:var(--acc);color:#fff;text-decoration:none;text-align:center;padding:13px;border-radius:10px;font-weight:600;margin:26px 0}
+.note{background:#fff;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:0 8px 8px 0;padding:12px 16px;margin:18px 0;font-size:15px}
+.related{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:30px 0}
+.related h2{border:0;margin:0 0 8px;padding:0;font-size:16px}
+.related ul{margin:6px 0 0 20px}
+.tags{font-size:13.5px;color:var(--mut);margin-top:26px;line-height:2}
+footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;font-size:13.5px;color:var(--mut)}
+a{color:var(--acc)}
+@media(max-width:640px){h1{font-size:24px}h2{font-size:18px}}</style></head><body>
+<header><div class="in"><a class="brand" href="https://kuku-momo.github.io/">TTapi 文档</a>
+<a href="https://ai.tt2066.top" rel="noopener">中转站</a><a href="https://kuku-momo.github.io/pojia-rates/">倍率表</a><a href="https://kuku-momo.github.io/relay-quickstart/">接入</a></div></header>
+<div class="wrap"><article>
+<h1>Cline / Continue 接中转站：两个插件的配置对照</h1>
+
+<p class="lead">Cline 和 Continue 都是 VS Code 里的编码 Agent，都能填自定义端点。两者配置位置不同，报错表现也不同，分开写。</p>
+
+<h2>Cline</h2>
+<p>设置里 API Provider 选 <strong>OpenAI Compatible</strong>，然后：</p>
+<table>
+<tr><th>字段</th><th>填什么</th></tr>
+<tr><td>Base URL</td><td><code>https://ai.tt2066.top/v1</code></td></tr>
+<tr><td>API Key</td><td>中转站的 Key</td></tr>
+<tr><td>Model ID</td><td>后台模型列表里的名字</td></tr>
+</table>
+<div class="note">Base URL 要带 <code>/v1</code>。少了 Cline 直接报 <code>404 page not found</code>，它不会提示你路径问题。</div>
+
+<h2>Continue</h2>
+<p>Continue 走 <code>config.json</code>，在 <code>models</code> 数组里加一项：</p>
+<pre><code>{
+  "title": "relay",
+  "provider": "openai",
+  "model": "claude-sonnet-4-5",
+  "apiBase": "https://ai.tt2066.top/v1",
+  "apiKey": "你的 Key"
+}</code></pre>
+<p>字段是 <code>apiBase</code>，不是 <code>baseUrl</code>。写错了 Continue 会静默回落到官方端点，然后报 401。</p>
+
+<h2>两个插件共同的坑</h2>
+<table>
+<tr><th>现象</th><th>原因</th><th>处理</th></tr>
+<tr><td>404 page not found</td><td>路径少了 <code>/v1</code>，或多了尾部斜杠</td><td>按上面写</td></tr>
+<tr><td>401</td><td>Key 错，或 Continue 回落官方</td><td>检查字段名，重贴 Key</td></tr>
+<tr><td>400 model not found</td><td>模型名不在分组</td><td>换模型或换分组</td></tr>
+<tr><td>工具调用失效</td><td>该模型不支持 function calling，或分组做了改写</td><td>换支持工具调用的模型，用 0 注入组</td></tr>
+<tr><td>请求卡住不返回</td><td>插件默认要流式，链路被中间代理缓冲</td><td>关掉系统代理</td></tr>
+</table>
+
+<h2>Agent 模式的并发</h2>
+<p>两个插件都会在一次任务里连发几十条请求（读文件、跑命令、看结果）。这是最容易撞 429 的场景：</p>
+<ul>
+<li>别用混池特惠组，排队会拖死整个任务</li>
+<li>给插件单独建 Key，出问题能单独吊销</li>
+<li>Cline 的自动批准开着时请求更密，可以调低它的最大请求数</li>
+</ul>
+
+<h2>成本控制</h2>
+<p>Agent 一次任务能烧掉几万 token，主要烧在读进来的文件上。两个插件都有「只读当前文件」「限制工作集」的选项，先开上。计费口径见 <a href="https://kuku-momo.github.io/relay-billing-guide/">计费说明</a>。</p>
+
+<h2>常见问题</h2>
+<h3>工具调用一直失败</h3>
+<p>先确认模型支持 function calling，再确认走的是不改写分组。Fast 一类通道会改口径，工具调用容易断。</p>
+<h3>两个插件能共用一个 Key 吗</h3>
+<p>能，但建议分开建，账单能对上。</p>
+<h3>Continue 不生效也不报错</h3>
+<p>多半是 JSON 字段名写错导致配置被忽略，看它的输出面板有没有解析错误。</p>
+
+<p><a class="cta" href="https://ai.tt2066.top" rel="noopener">打开中转站 · 注册即开通</a></p>
+<div class="tags">#cline 中转站 #continue 中转站 #cline 配置 api #vscode ai 插件 中转 #cline baseurl #continue baseurl</div>
+</article>
+<div class="related"><h2>相关页面</h2><ul>
+<li><a href="https://kuku-momo.github.io/relay-quickstart/">API 中转站怎么接入（通用）</a></li>
+<li><a href="https://kuku-momo.github.io/relay-billing-guide/">中转站怎么计费</a></li>
+<li><a href="https://kuku-momo.github.io/pojia-rates/">分组倍率总表（43 组）</a></li>
+<li><a href="https://kuku-momo.github.io/ttapi/">破甲中转站总览</a></li>
+<li><a href="https://kuku-momo.github.io/pojia-models/">无审 / 满血 / 专线三条线</a></li>
+<li><a href="https://kuku-momo.github.io/gemini-relay-cn/">Gemini 中转站</a></li>
+</ul></div>
+<footer><p>官网 <a href="https://www.tt2066.top" rel="noopener">tt2066.top</a> · 模型站 <a href="https://ai.tt2066.top" rel="noopener">ai.tt2066.top</a> · 更新于 2026-12-12</p>
+<p>TG 通知 <a href="https://t.me/jisou52" rel="noopener">@jisou52</a> · 群组 <a href="https://t.me/ttpojia" rel="noopener">@ttpojia</a></p></footer>
+</div></body></html>
